@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Employee Payroll System</title>
+   <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f4f7f9;
+      margin: 0;
+      padding: 0;
+    }
+
+    h2 {
+      background-color: #2c3e50;
+      color: white;
+      text-align: center;
+      padding: 20px;
+      margin: 0;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 30px auto;
+      padding: 20px;
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    label {
+      font-weight: bold;
+      margin-top: 10px;
+      display: block;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      background-color: #2980b9;
+      color: white;
+      border: none;
+      margin-top: 20px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #1c5980;
+    }
+
+    #output {
+      background-color: #ecf0f1;
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+  </style> 
+</head>
+<body>
+  <h2>👨‍💼 Employee Payroll System</h2>
+  <div class="container">
+    <label>Is Employee Active?</label>
+    <select id="activeStatus">
+      <option value="true">Yes</option>
+      <option value="false">No</option>
+    </select>
+
+    <label>Monthly Salary (₹):</label>
+    <input type="number" id="salary" placeholder="Enter salary">
+
+    <label>Years of Experience:</label>
+    <input type="number" id="experience" placeholder="Enter years of experience">
+
+    <label>Department:</label>
+    <select id="department">
+      <option value="1">IT</option>
+      <option value="2">HR</option>
+      <option value="3">Sales</option>
+    </select>
+
+    <label>Is Manager?</label>
+    <select id="isManager">
+      <option value="true">Yes</option>
+      <option value="false">No</option>
+    </select>
+
+    <label>Is Permanent Employee?</label>
+    <select id="isPermanent">
+      <option value="true">Yes</option>
+      <option value="false">No</option>
+    </select>
+
+    <button onclick="calculatePayroll()">Calculate Payroll</button>
+
+    <div id="output"></div>
+  </div>
+
+  <script>
+    function calculatePayroll() {
+      const isActive = document.getElementById("activeStatus").value === "true";
+      const salary = parseFloat(document.getElementById("salary").value);
+      const experience = parseInt(document.getElementById("experience").value);
+      const department = parseInt(document.getElementById("department").value);
+      const isManager = document.getElementById("isManager").value === "true";
+      const isPermanent = document.getElementById("isPermanent").value === "true";
+
+      let output = "";
+
+      // 1. Check if employee is active
+      if (!isActive) {
+        document.getElementById("output").innerHTML = "❌ Employee is not active.";
+        return;
+      }
+
+      // 2. Tax calculation
+      let taxRate = salary >= 50000 ? 0.10 : 0.05;
+      let taxAmount = salary * taxRate;
+      output += `💸 Tax (${taxRate * 100}%): ₹${taxAmount.toFixed(2)}<br>`;
+
+      // 3. Bonus calculation
+      let bonusRate = 0;
+      if (experience >= 10) {
+        bonusRate = 0.20;
+      } else if (experience >= 5) {
+        bonusRate = 0.10;
+      } else {
+        bonusRate = 0.05;
+      }
+      let bonusAmount = salary * bonusRate;
+      output += `🎁 Bonus (${bonusRate * 100}%): ₹${bonusAmount.toFixed(2)}<br>`;
+
+      // 4. Department allowance (switch)
+      let deptAllowance = 0;
+      let deptName = "";
+      switch (department) {
+        case 1:
+          deptAllowance = 5000;
+          deptName = "IT";
+          break;
+        case 2:
+          deptAllowance = 4000;
+          deptName = "HR";
+          break;
+        case 3:
+          deptAllowance = 3000;
+          deptName = "Sales";
+          break;
+        default:
+          deptAllowance = 0;
+          deptName = "Unknown";
+      }
+      output += `🏢 Department: ${deptName} — Allowance: ₹${deptAllowance}<br>`;
+
+      // 5. Ternary operator for car allowance
+      const carAllowance = isManager ? "🚗 Eligible for Car Allowance" : "❌ Not Eligible for Car Allowance";
+      output += `${carAllowance}<br>`;
+
+      // 6. Logical operator for health insurance
+      if (salary >= 80000 && isPermanent) {
+        output += "🏥 Eligible for Luxury Health Insurance Package<br>";
+      }
+
+      // Final salary after tax (net salary)
+      const netSalary = salary - taxAmount + bonusAmount + deptAllowance;
+      output += `<br><strong>💰 Net Payable Salary: ₹${netSalary.toFixed(2)}</strong>`;
+
+      document.getElementById("output").innerHTML = output;
+    }
+  </script>
+</body>
+</html>
